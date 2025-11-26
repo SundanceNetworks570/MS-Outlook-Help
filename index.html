@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Microsoft Office & Outlook Troubleshooting Tools + Guides</title>
+
+  <!--
+    BRANDING QUICK EDITS:
+    1) Replace --brand-accent / --brand-accent2 with Sundance colors if desired.
+    2) Put your logo file in same folder and update --brand-logo-url.
+    3) Change header subtitle text in <header>.
+  -->
+
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --text: #e6e9ef;
+      --muted: #a7b0c0;
+      --border: #1f2a44;
+
+      /* BRAND COLORS */
+      --brand-accent: #7aa2ff;
+      --brand-accent2: #59d0ff;
+
+      /* OPTIONAL LOGO (url or base64). Leave empty to hide logo block */
+      --brand-logo-url: "";
+      --warn: #f7c948;
+      --good: #34d399;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg), #0e1422);
+      color: var(--text);
+    }
+
+    header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 24, 38, 0.95);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+
+    .brand-row{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom: 8px;
+    }
+    .brand-logo{
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: #0b1020;
+      border: 1px solid var(--border);
+      display:none;
+      background-size: contain;
+      background-position:center;
+      background-repeat:no-repeat;
+    }
+    .brand-badge{
+      font-size: 0.8rem;
+      color: #c7d2fe;
+      background: #1a2340;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    header h1 { margin: 0 0 4px 0; font-size: 1.6rem; }
+    header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    .search-wrap {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0b1020;
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+    }
+    .search-input::placeholder { color: #7f8aa3; }
+
+    .pill {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: #0b1020;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #121a2e;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-weight: 650;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover { filter: brightness(1.05); }
+
+    .toolbar {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      padding: 18px 16px 40px;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    .section-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: 10px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-header:hover { background: rgba(255,255,255,0.03); }
+    .section-title {
+      font-size: 1.15rem;
+      color: #d9e2ff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chev {
+      font-size: 1.1rem;
+      transform: rotate(0deg);
+      transition: transform 0.18s ease;
+    }
+    .section.collapsed .chev { transform: rotate(-90deg); }
+
+    .section-body {
+      padding: 2px 4px 6px;
+      display: grid;
+      gap: 6px;
+    }
+    .section.collapsed .section-body { display: none; }
+
+    .tool {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      margin: 0 4px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.02);
+    }
+    .tool h3 {
+      margin: 0 0 4px 0;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tool p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 0.95rem;
+    }
+    .tool a {
+      text-decoration: none;
+      color: #0b1020;
+      background: linear-gradient(90deg, var(--brand-accent), var(--brand-accent2));
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 650;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(90,160,255,0.35);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 0.78rem;
+      color: #c7d2fe;
+      background: #1a2340;
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+    .badge.warn {
+      color: #111827;
+      background: #fef3c7;
+      border-color: #f59e0b55;
+    }
+
+    .cmd-list {
+      padding: 6px 6px 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .cmd {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: #0b1020;
+      border-radius: 10px;
+      margin: 0 4px;
+    }
+    .cmd code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #dbeafe;
+      font-size: 0.96rem;
+      word-break: break-all;
+    }
+    .copy-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #121a2e;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .copy-btn.copied {
+      border-color: #10b98155;
+      color: #d1fae5;
+      background: #0f2a22;
+    }
+
+    .muted { color: var(--muted); }
+    .section.hidden { display: none; }
+
+    /* Guides list */
+    .guide-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      margin: 0 4px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.02);
+    }
+    .guide-item h3 { margin: 0 0 4px 0; font-size: 1.02rem; }
+    .guide-item p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .guide-item button {
+      border: 1px solid var(--border);
+      background: #0b1020;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 650;
+      font-size: 0.95rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .guide-item button:hover { filter: brightness(1.06); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5,10,20,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(900px, 100%);
+      background: #0d1323;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: #0b1020;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 700; }
+    .modal-actions { display: flex; gap: 8px; }
+    .modal-body {
+      padding: 14px 16px 18px;
+      line-height: 1.55;
+      color: var(--text);
+      max-height: 75vh;
+      overflow: auto;
+    }
+    .modal-body h4 { margin: 12px 0 6px; color: #d9e2ff; }
+    .modal-body ul, .modal-body ol { margin-top: 6px; }
+    .modal-close {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #121a2e;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 650;
+      font-size: 0.9rem;
+    }
+
+    /* Tech Notes block inside modal */
+    .tech-notes {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.25);
+      border-radius: 10px;
+    }
+    .tech-notes h4 { margin-top: 0; }
+    .tech-notes ul { margin: 6px 0 0 18px; }
+
+    /* Print only modal content */
+    @media print {
+      body * { visibility: hidden; }
+      .modal, .modal * { visibility: visible; }
+      .modal { position: absolute; inset: 0; width: 100%; border: none; box-shadow: none; }
+      .modal-header { position: sticky; top: 0; background: #fff; color: #000; }
+      .modal-body { max-height: none; overflow: visible; background: #fff; color: #000; }
+      .modal-actions, .modal-close { display: none !important; }
+      .tech-notes { background: #f3f4f6; border-color: #ddd; }
+    }
+
+    footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      color: var(--muted);
+      padding: 0 16px 28px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-row">
+      <div id="brandLogo" class="brand-logo"></div>
+      <div class="brand-badge">Internal IT Toolkit</div>
+    </div>
+
+    <h1>Microsoft Office & Outlook Troubleshooting Tools + Guides</h1>
+    <p>Quick downloads, diagnostics, and printable step-by-step guides for techs.</p>
+
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="search"
+             placeholder="Search tools & guides… (e.g., 'SaRA', 'PST', 'signature', 'profile')" />
+      <button id="resetBtn" class="btn" title="Clear search">Reset</button>
+      <div id="searchCount" class="pill">Showing all items</div>
+    </div>
+
+    <div class="toolbar">
+      <button id="expandAllBtn" class="btn">Expand all</button>
+      <button id="collapseAllBtn" class="btn">Collapse all</button>
+      <button id="printAllBtn" class="btn">Print all guides</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HELP GUIDES -->
+    <section class="section" data-section id="guidesSection">
+      <div class="section-header" data-toggle>
+        <div class="section-title">📚 Help Guides (Printable)</div>
+        <div class="section-meta">
+          <span class="tool-count"></span>
+          <span class="chev">▾</span>
+        </div>
+      </div>
+      <div class="section-body" id="guidesList"></div>
+    </section>
+
+    <!-- Installers & Cleanup -->
+    <section class="section" data-section>
+      <div class="section-header" data-toggle>
+        <div class="section-title">🧩 Office Installers & Cleanup</div>
+        <div class="section-meta"><span class="tool-count"></span><span class="chev">▾</span></div>
+      </div>
+      <div class="section-body">
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>⬇️ Microsoft 365 Apps / Office Installer (64-bit)</h3>
+            <p>Direct Click-to-Run web installer for 64-bit Microsoft 365 Apps.</p>
+          </div>
+          <a href="https://c2rsetup.officeapps.live.com/c2r/download.aspx?productReleaseID=O365ProPlusRetail&platform=x64&language=en-us"
+             target="_blank" rel="noopener">Download x64</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>⬇️ Microsoft 365 Apps / Office Installer (32-bit)</h3>
+            <p>Direct Click-to-Run web installer for 32-bit Microsoft 365 Apps.</p>
+          </div>
+          <a href="https://c2rsetup.officeapps.live.com/c2r/download.aspx?productReleaseID=O365ProPlusRetail&platform=x86&language=en-us"
+             target="_blank" rel="noopener">Download x86</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>🛠️ Microsoft Support and Recovery Assistant (SaRA) Uninstall <span class="badge">Official</span></h3>
+            <p>Full removal / cleanup for Office and Outlook components (preferred scrub method).</p>
+          </div>
+          <a href="https://www.microsoft.com/en-us/download/details.aspx?id=103391"
+             target="_blank" rel="noopener">Download SaRA</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>🧽 Office Scrub/Removal Tool (MajorGeeks Host) <span class="badge warn">Third-party host</span></h3>
+            <p>Legacy-style remover hosted by MajorGeeks. Use only if SaRA uninstall fails.</p>
+          </div>
+          <a href="https://www.majorgeeks.com/mg/get/uninstall_microsoft_office,1.html"
+             target="_blank" rel="noopener">Download Scrub Tool</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Outlook Troubleshooters -->
+    <section class="section" data-section>
+      <div class="section-header" data-toggle>
+        <div class="section-title">🚑 Primary Outlook Troubleshooters</div>
+        <div class="section-meta"><span class="tool-count"></span><span class="chev">▾</span></div>
+      </div>
+      <div class="section-body">
+        <div class="tool" data-tool>
+          <div>
+            <h3>🧠 Microsoft Support and Recovery Assistant (SaRA) <span class="badge">Recommended</span></h3>
+            <p>Official automation for Outlook/Office sign-in, profiles, crashes, updates, and more.</p>
+          </div>
+          <a href="https://www.microsoft.com/en-us/download/details.aspx?id=103391"
+             target="_blank" rel="noopener">Download SaRA</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>🔎 SaRA: “Scan Outlook” Diagnostics</h3>
+            <p>Advanced Outlook scans + detailed configuration report.</p>
+          </div>
+          <a href="https://learn.microsoft.com/en-us/troubleshoot/outlook/performance/how-to-scan-outlook-by-using-microsoft-support-and-recovery-assistant"
+             target="_blank" rel="noopener">How to Use</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>🩹 Inbox Repair Tool (ScanPST) <span class="badge">Built-in</span></h3>
+            <p>Repairs corrupted PST/OST files. Included with Outlook.</p>
+            <p class="muted" style="margin-top:6px;">
+              Typical location: <code>C:\Program Files\Microsoft Office\root\Office16\SCANPST.EXE</code>
+            </p>
+          </div>
+          <a href="https://support.microsoft.com/en-us/office/repair-outlook-data-files-pst-and-ost-25663bc3-11ec-4412-86c4-60458afc5253"
+             target="_blank" rel="noopener">Instructions</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- NirSoft -->
+    <section class="section" data-section>
+      <div class="section-header" data-toggle>
+        <div class="section-title">🕵️ Outlook Viewer / Forensics Tools (NirSoft)</div>
+        <div class="section-meta"><span class="tool-count"></span><span class="chev">▾</span></div>
+      </div>
+      <div class="section-body">
+        <div class="tool" data-tool>
+          <div>
+            <h3>📎 Outlook Attachment Viewer (OutlookAttachView) <span class="badge warn">Third-party</span></h3>
+            <p>Extracts/previews attachments in Outlook mailboxes.</p>
+          </div>
+          <a href="https://www.nirsoft.net/utils/outlookattachview.zip"
+             target="_blank" rel="noopener">Download</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>👥 Outlook Address Book Viewer <span class="badge warn">Third-party</span></h3>
+            <p>Displays/exports contacts and address book entries across profiles.</p>
+          </div>
+          <a href="https://www.nirsoft.net/utils/outlookaddressbookview-x64.zip"
+             target="_blank" rel="noopener">Download</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>🔐 PST Password Viewer (PstPassword) <span class="badge warn">Third-party</span></h3>
+            <p>Recovers or shows stored PST passwords for local Outlook data files.</p>
+          </div>
+          <a href="https://www.nirsoft.net/toolsdownload/pstpassword.zip"
+             target="_blank" rel="noopener">Download</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>🧩 Office Add-in Viewer (OfficeIns) <span class="badge warn">Third-party</span></h3>
+            <p>Lists Office add-ins and load behavior; helps identify bad add-ins.</p>
+          </div>
+          <a href="https://www.nirsoft.net/utils/officeins-x64.zip"
+             target="_blank" rel="noopener">Download</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Connectivity -->
+    <section class="section" data-section>
+      <div class="section-header" data-toggle>
+        <div class="section-title">🌐 Connectivity, Autodiscover & Mail Flow Tests</div>
+        <div class="section-meta"><span class="tool-count"></span><span class="chev">▾</span></div>
+      </div>
+      <div class="section-body">
+        <div class="tool" data-tool>
+          <div>
+            <h3>🧪 Microsoft Remote Connectivity Analyzer (ExRCA)</h3>
+            <p>Web tests for Autodiscover, Outlook connectivity, EWS, ActiveSync, mail flow.</p>
+          </div>
+          <a href="https://testconnectivity.microsoft.com/"
+             target="_blank" rel="noopener">Open ExRCA</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>📡 Outlook Connectivity Test (Direct)</h3>
+            <p>Shortcut to Outlook-specific connectivity tests.</p>
+          </div>
+          <a href="https://testconnectivity.microsoft.com/tests/Ola/input"
+             target="_blank" rel="noopener">Run Outlook Test</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install/Repair -->
+    <section class="section" data-section>
+      <div class="section-header" data-toggle>
+        <div class="section-title">📦 Microsoft 365 Apps / Office Install, Repair & Update</div>
+        <div class="section-meta"><span class="tool-count"></span><span class="chev">▾</span></div>
+      </div>
+      <div class="section-body">
+        <div class="tool" data-tool>
+          <div>
+            <h3>🏗️ Office Deployment Tool (ODT)</h3>
+            <p>Controlled reinstalls, channel switches, offline installs.</p>
+          </div>
+          <a href="https://www.microsoft.com/en-us/download/details.aspx?id=49117"
+             target="_blank" rel="noopener">Download ODT</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>📘 ODT Overview & Usage Guide</h3>
+            <p>Config XML examples and deployment switches.</p>
+          </div>
+          <a href="https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-office-deployment-tool"
+             target="_blank" rel="noopener">View Guide</a>
+        </div>
+
+        <div class="tool" data-tool>
+          <div>
+            <h3>🧾 Microsoft 365 Apps Deployment Log Collector</h3>
+            <p>Collects Click-to-Run install/update logs.</p>
+          </div>
+          <a href="https://www.microsoft.com/en-us/download/details.aspx?id=103236"
+             target="_blank" rel="noopener">Download Log Collector</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Commands -->
+    <section class="section" data-section>
+      <div class="section-header" data-toggle>
+        <div class="section-title">⌨️ Quick Outlook Fix Commands</div>
+        <div class="section-meta"><span class="tool-count"></span><span class="chev">▾</span></div>
+      </div>
+      <div class="section-body">
+        <div class="cmd-list">
+          <div class="cmd" data-tool>
+            <code data-cmd>outlook.exe /resetnavpane</code>
+            <button class="copy-btn" data-copy>Copy</button>
+          </div>
+          <div class="cmd" data-tool>
+            <code data-cmd>outlook.exe /safe</code>
+            <button class="copy-btn" data-copy>Copy</button>
+          </div>
+          <div class="cmd" data-tool>
+            <code data-cmd>control mlcfg32.cpl</code>
+            <button class="copy-btn" data-copy>Copy</button>
+          </div>
+          <div class="cmd" data-tool>
+            <code data-cmd>rundll32.exe inetcomm.dll,LaunchOutlookRegWiz</code>
+            <button class="copy-btn" data-copy>Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="modalTitle" class="modal-title">Guide</div>
+        <div class="modal-actions">
+          <button id="printBtn" class="btn">Print / Save PDF</button>
+          <button id="closeBtn" class="modal-close">Close</button>
+        </div>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Tip: Close Office apps before running repairs/removal tools. Many steps need admin rights.</p>
+    <p>Third-party tools (NirSoft/MajorGeeks) are common in IT — follow your org’s security policy.</p>
+  </footer>
+
+  <script>
+    // =========================
+    // BRANDING HOOKS
+    // =========================
+    (function setBrandLogo(){
+      const url = getComputedStyle(document.documentElement).getPropertyValue('--brand-logo-url').trim().replace(/(^"|"$)/g,'');
+      const logo = document.getElementById('brandLogo');
+      if (url) {
+        logo.style.display = 'block';
+        logo.style.backgroundImage = `url(${url})`;
+      }
+    })();
+
+    // =========================
+    // HELP GUIDES DATA
+    // Each guide includes:
+    // - body: main steps
+    // - notes: common issues/pro tips
+    // =========================
+    const guides = [
+      {
+        id: "pst-export-import",
+        title: "Export & Import PSTs (Backup/Restore Mail)",
+        blurb: "Create a PST backup and import it into another Outlook profile.",
+        body: `
+          <h4>Export a PST</h4>
+          <ol>
+            <li>Outlook (Classic) → <b>File → Open & Export → Import/Export</b>.</li>
+            <li><b>Export to a file</b> → <b>Outlook Data File (.pst)</b>.</li>
+            <li>Select mailbox/folder → check <b>Include subfolders</b>.</li>
+            <li>Choose save location → set duplicate options → finish.</li>
+          </ol>
+          <h4>Import a PST</h4>
+          <ol>
+            <li>File → Open & Export → <b>Import/Export</b>.</li>
+            <li><b>Import from another program or file</b> → <b>.pst</b>.</li>
+            <li>Browse to PST → choose duplicate handling → import.</li>
+          </ol>
+        `,
+        notes: [
+          "Keep PSTs on local disk during import (avoid OneDrive/network).",
+          "Very large PSTs import faster if Outlook is left idle.",
+          "If the PST was password-protected, user must supply it during import."
+        ]
+      },
+      {
+        id: "pst-corrupt-fix",
+        title: "Fix a Corrupted PST",
+        blurb: "Use ScanPST to repair Outlook data files.",
+        body: `
+          <h4>Repair with Inbox Repair Tool (ScanPST)</h4>
+          <ol>
+            <li>Close Outlook fully (end OUTLOOK.EXE if needed).</li>
+            <li>Run <b>SCANPST.EXE</b> as admin and browse to the PST.</li>
+            <li>Click <b>Start</b>. If errors found, check <b>Backup</b> and click <b>Repair</b>.</li>
+            <li>Reopen Outlook and verify data.</li>
+          </ol>
+        `,
+        notes: [
+          "Run ScanPST multiple passes (2–3) for better recovery.",
+          "If PST is on a slow drive, copy locally first.",
+          "If corruption repeats, advise reducing PST size or moving to server mailbox."
+        ]
+      },
+      {
+        id: "profile-migrate",
+        title: "Migrate Email Profiles (Old PC → New PC)",
+        blurb: "Recreate Outlook profile and attach PSTs.",
+        body: `
+          <h4>Recommended approach</h4>
+          <ol>
+            <li>Install Office/Outlook on new PC.</li>
+            <li><b>Control Panel → Mail → Show Profiles → Add</b>.</li>
+            <li>Create new profile → sign in → let Autodiscover finish.</li>
+            <li>Set as default if needed.</li>
+          </ol>
+          <h4>Bring over PSTs</h4>
+          <ol>
+            <li>Copy PST(s) locally.</li>
+            <li>Outlook → <b>File → Open & Export → Open Outlook Data File</b>.</li>
+          </ol>
+        `,
+        notes: [
+          "Do not copy OSTs between PCs — rebuild from server.",
+          "If user used POP/IMAP, confirm server settings before migration.",
+          "Autocomplete and rules can be exported separately if required."
+        ]
+      },
+      {
+        id: "addin-remove",
+        title: "View & Remove Outlook Add-ins",
+        blurb: "Disable COM add-ins causing crashes/performance issues.",
+        body: `
+          <h4>Disable COM Add-ins (Classic Outlook)</h4>
+          <ol>
+            <li>Outlook → <b>File → Options → Add-ins</b>.</li>
+            <li><b>Manage: COM Add-ins</b> → <b>Go</b>.</li>
+            <li>Uncheck suspect add-ins → OK → restart.</li>
+          </ol>
+          <h4>Remove Store/Add-ins</h4>
+          <ol>
+            <li>Outlook → <b>File → Manage Add-ins</b> (web panel).</li>
+            <li>Toggle off or remove if permitted.</li>
+          </ol>
+        `,
+        notes: [
+          "If Outlook won’t open, use Safe Mode: outlook.exe /safe.",
+          "Re-enable add-ins one at a time to find the culprit.",
+          "Some add-ins are policy-forced; document and escalate if needed."
+        ]
+      },
+      {
+        id: "find-pst-ost",
+        title: "Find PST & OST File Locations",
+        blurb: "Locate data files in Outlook or on disk.",
+        body: `
+          <h4>Find via Outlook</h4>
+          <ol>
+            <li>Outlook → <b>File → Account Settings → Account Settings</b>.</li>
+            <li><b>Data Files</b> tab → select file → <b>Open File Location</b>.</li>
+          </ol>
+          <h4>Common paths</h4>
+          <ul>
+            <li><code>%LOCALAPPDATA%\\Microsoft\\Outlook\\</code></li>
+          </ul>
+        `,
+        notes: [
+          "Windows search: *.pst or *.ost (may take time on large disks).",
+          "OSTs are cache files; PSTs are user data backups/archives."
+        ]
+      },
+      {
+        id: "sig-find",
+        title: "Find Email Signatures in Windows Explorer",
+        blurb: "Locate classic Outlook signature files.",
+        body: `
+          <h4>Classic Outlook signatures</h4>
+          <ol>
+            <li>File Explorer → address bar:</li>
+            <li><code>%APPDATA%\\Microsoft\\Signatures</code></li>
+          </ol>
+          <p>Each signature has .htm, .rtf, and .txt versions.</p>
+        `,
+        notes: [
+          "New Outlook/OWA may store signatures in cloud instead.",
+          "If folder missing, create signature once in Outlook first."
+        ]
+      },
+      {
+        id: "sig-create",
+        title: "Create an Email Signature",
+        blurb: "Make a new signature in Outlook (classic).",
+        body: `
+          <h4>Create signature (Classic Outlook)</h4>
+          <ol>
+            <li>Outlook → <b>File → Options → Mail → Signatures…</b></li>
+            <li><b>New</b> → name it → compose content.</li>
+            <li>Set defaults for new/reply/forward.</li>
+          </ol>
+        `,
+        notes: [
+          "For HTML templates, paste into the editor then adjust formatting.",
+          "If images don’t show, embed via copy/paste not drag-drop."
+        ]
+      },
+      {
+        id: "office-version-activation",
+        title: "Check Office Version & Activation Type",
+        blurb: "See installed build, channel, and activation status.",
+        body: `
+          <h4>GUI check</h4>
+          <ol>
+            <li>Open any Office app → <b>File → Account</b>.</li>
+            <li>Under <b>Product Information</b> see Version/Build/Channel.</li>
+            <li>Activation status shown at top (Activated / Needs activation).</li>
+          </ol>
+          <h4>PowerShell / deep diagnostics</h4>
+          <ol>
+            <li>Run Microsoft activation diagnostics (vnextdiag.ps1) if present.</li>
+          </ol>
+        `,
+        notes: [
+          "Retail/Volume vs M365 activation affects reinstall path.",
+          "Record channel (Monthly/Current/Enterprise) before changing."
+        ]
+      },
+      {
+        id: "rebuild-ost",
+        title: "Rebuild an OST (Fix Sync/Send-Receive)",
+        blurb: "Force Outlook to regenerate offline cache.",
+        body: `
+          <h4>Steps</h4>
+          <ol>
+            <li>Close Outlook.</li>
+            <li>Find OST location (Account Settings → Data Files).</li>
+            <li>Rename OST to .old.</li>
+            <li>Reopen Outlook to rebuild.</li>
+          </ol>
+        `,
+        notes: [
+          "Only for Exchange/M365 accounts.",
+          "Warn user downloads may take time.",
+          "Do not rebuild if user stores local-only folders."
+        ]
+      },
+      {
+        id: "clear-creds",
+        title: "Clear Outlook / M365 Cached Credentials",
+        blurb: "Fix password prompts/auth loops.",
+        body: `
+          <h4>Windows Credential Manager</h4>
+          <ol>
+            <li>Open <b>Credential Manager</b>.</li>
+            <li><b>Windows Credentials</b> → remove MicrosoftOffice/Outlook/ADAL entries.</li>
+            <li>Restart Outlook and re-auth.</li>
+          </ol>
+        `,
+        notes: [
+          "If MFA loops, also remove WAM tokens by signing out of Windows work account.",
+          "SaRA sign-in test is a good follow-up."
+        ]
+      },
+      {
+        id: "outlook-search-rebuild",
+        title: "Rebuild Outlook Search Index",
+        blurb: "Fix missing or slow search results.",
+        body: `
+          <h4>Rebuild index</h4>
+          <ol>
+            <li>Close Outlook.</li>
+            <li>Control Panel → <b>Indexing Options</b>.</li>
+            <li><b>Advanced → Rebuild</b>.</li>
+          </ol>
+          <h4>Check status</h4>
+          <ul>
+            <li>Outlook search bar → Search Tools → Indexing Status.</li>
+          </ul>
+        `,
+        notes: [
+          "Large mailboxes can take hours to reindex.",
+          "Exclude PSTs from indexing if performance is poor."
+        ]
+      },
+      {
+        id: "new-outlook-vs-classic",
+        title: "New Outlook vs Classic Outlook (Quick Differences)",
+        blurb: "Helps decide which client to support.",
+        body: `
+          <h4>Classic Outlook</h4>
+          <ul>
+            <li>Supports PST archives and COM add-ins.</li>
+            <li>Local signatures folder.</li>
+            <li>Full feature parity with legacy environments.</li>
+          </ul>
+          <h4>New Outlook</h4>
+          <ul>
+            <li>Cloud-first, fewer COM add-ins.</li>
+            <li>Some settings stored online.</li>
+            <li>Best for modern M365 only tenants.</li>
+          </ul>
+        `,
+        notes: [
+          "If user needs PST workflows, keep Classic.",
+          "New Outlook issues often resemble OWA issues."
+        ]
+      }
+    ];
+
+    // =========================
+    // LOCAL PDF GUIDES (same folder as HTML)
+    // =========================
+    const pdfGuides = [
+      { id: "pdf-main", title: "Outlook 365 Main Guide", file: "Outlook 365 Main Guide.pdf" },
+      { id: "pdf-web", title: "Outlook 365 Web Guide", file: "Outlook 365 Web Guide.pdf" },
+      { id: "pdf-basic", title: "Outlook Basic Users Guide", file: "Outlook Basic Users Guide.pdf" },
+      { id: "pdf-quickstart", title: "Outlook Quick Start", file: "Outlook Quick Start.pdf" }
+    ];
+
+    // Render guides + PDFs
+    const guidesList = document.getElementById("guidesList");
+
+    const stepHeader = document.createElement("div");
+    stepHeader.style.padding = "8px 10px 2px";
+    stepHeader.innerHTML = `<h3 style="margin:6px 4px;color:#d9e2ff;">Step-by-step Guides</h3>`;
+    guidesList.appendChild(stepHeader);
+
+    guides.forEach(g => {
+      const div = document.createElement("div");
+      div.className = "guide-item";
+      div.setAttribute("data-tool", "");
+      div.innerHTML = `
+        <div>
+          <h3>📝 ${g.title}</h3>
+          <p>${g.blurb}</p>
+        </div>
+        <button data-open-guide="${g.id}">Open Guide</button>
+      `;
+      guidesList.appendChild(div);
+    });
+
+    const pdfHeader = document.createElement("div");
+    pdfHeader.style.padding = "14px 10px 2px";
+    pdfHeader.innerHTML = `<h3 style="margin:6px 4px;color:#d9e2ff;">PDF Guides (Local Files)</h3>
+                           <p style="margin:0 4px 6px;color:#a7b0c0;font-size:0.95rem;">
+                             These PDFs live in the same folder as this HTML file.
+                           </p>`;
+    guidesList.appendChild(pdfHeader);
+
+    pdfGuides.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "guide-item";
+      div.setAttribute("data-tool", "");
+      div.innerHTML = `
+        <div>
+          <h3>📄 ${p.title}</h3>
+          <p>Local PDF: <code>${p.file}</code></p>
+        </div>
+        <button data-open-pdf-guide="${p.id}">Open PDF</button>
+      `;
+      guidesList.appendChild(div);
+    });
+
+    // =========================
+    // MODAL LOGIC
+    // =========================
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const closeBtn = document.getElementById("closeBtn");
+    const printBtn = document.getElementById("printBtn");
+
+    function openGuide(id) {
+      const g = guides.find(x => x.id === id);
+      if (!g) return;
+
+      modalTitle.textContent = g.title;
+
+      const notesHtml = g.notes?.length
+        ? `<div class="tech-notes">
+             <h4>Tech Notes / Common Issues</h4>
+             <ul>${g.notes.map(n => `<li>${n}</li>`).join("")}</ul>
+           </div>`
+        : "";
+
+      modalBody.innerHTML = g.body + notesHtml;
+
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function openPdfGuide(id) {
+      const p = pdfGuides.find(x => x.id === id);
+      if (!p) return;
+
+      const encodedFile = encodeURI(p.file);
+      const pdfSrc = `./${encodedFile}`;
+
+      modalTitle.textContent = p.title;
+      modalBody.innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <a class="btn" href="${pdfSrc}" target="_blank" rel="noopener">Open in new tab</a>
+          <a class="btn" href="${pdfSrc}" download>Download PDF</a>
+        </div>
+        <div style="border:1px solid #1f2a44;border-radius:10px;overflow:hidden;background:#0b1020;">
+          <iframe
+            src="${pdfSrc}"
+            style="width:100%;height:70vh;border:none;"
+            title="${p.title}"
+          ></iframe>
+        </div>
+        <div class="tech-notes" style="margin-top:12px;">
+          <h4>Tech Notes</h4>
+          <ul>
+            <li>If the PDF doesn’t render, use “Open in new tab.”</li>
+            <li>Spaces in filenames are supported, but must match exactly.</li>
+          </ul>
+        </div>
+      `;
+
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    document.addEventListener("click", (e) => {
+      const stepBtn = e.target.closest("[data-open-guide]");
+      if (stepBtn) {
+        openGuide(stepBtn.getAttribute("data-open-guide"));
+        return;
+      }
+
+      const pdfBtn = e.target.closest("[data-open-pdf-guide]");
+      if (pdfBtn) {
+        openPdfGuide(pdfBtn.getAttribute("data-open-pdf-guide"));
+        return;
+      }
+    });
+
+    closeBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+    printBtn.addEventListener("click", () => window.print());
+
+    // =========================
+    // PRINT ALL GUIDES BUNDLE
+    // =========================
+    document.getElementById("printAllBtn").addEventListener("click", () => {
+      const w = window.open("", "_blank");
+      const guideBlocks = guides.map(g => {
+        const notes = g.notes?.length
+          ? `<div style="margin-top:8px;padding:8px;border:1px solid #ddd;background:#f3f4f6;border-radius:8px;">
+               <strong>Tech Notes / Common Issues</strong>
+               <ul>${g.notes.map(n => `<li>${n}</li>`).join("")}</ul>
+             </div>`
+          : "";
+        return `
+          <section style="page-break-inside:avoid;margin:0 0 18px;">
+            <h2 style="margin:0 0 6px;">${g.title}</h2>
+            <div>${g.body}</div>
+            ${notes}
+          </section>
+          <hr style="border:none;border-top:1px solid #eee;margin:14px 0;">
+        `;
+      }).join("");
+
+      w.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Outlook/Office Guides Bundle</title>
+          <meta charset="utf-8" />
+          <style>
+            body { font-family: Arial, sans-serif; padding: 24px; color:#111; }
+            h1 { margin-top:0; }
+            code { background:#eef; padding:1px 4px; border-radius:4px; }
+            @media print { button { display:none; } }
+          </style>
+        </head>
+        <body>
+          <button onclick="window.print()" style="padding:8px 12px;font-weight:bold;">Print / Save PDF</button>
+          <h1>Outlook / Office Troubleshooting Guides</h1>
+          ${guideBlocks}
+        </body>
+        </html>
+      `);
+      w.document.close();
+    });
+
+    // =========================
+    // SEARCH / FILTER
+    // =========================
+    const searchInput = document.getElementById("searchInput");
+    const resetBtn = document.getElementById("resetBtn");
+    const searchCount = document.getElementById("searchCount");
+    const sections = Array.from(document.querySelectorAll("[data-section]"));
+    const tools = Array.from(document.querySelectorAll("[data-tool]"));
+
+    function normalize(text) { return (text || "").toLowerCase().trim(); }
+
+    function updateSectionCounts() {
+      sections.forEach(section => {
+        const allTools = Array.from(section.querySelectorAll("[data-tool]"));
+        const visibleTools = allTools.filter(t => t.style.display !== "none");
+        const countEl = section.querySelector(".tool-count");
+        if (countEl) countEl.textContent = `${visibleTools.length}/${allTools.length}`;
+      });
+    }
+
+    function filterTools() {
+      const q = normalize(searchInput.value);
+      let visibleTools = 0;
+
+      tools.forEach(tool => {
+        const text = normalize(tool.innerText);
+        const match = q === "" || text.includes(q);
+        tool.style.display = match ? "" : "none";
+        if (match) visibleTools++;
+      });
+
+      sections.forEach(section => {
+        const hasVisible = Array.from(section.querySelectorAll("[data-tool]"))
+          .some(t => t.style.display !== "none");
+        section.classList.toggle("hidden", !hasVisible);
+      });
+
+      updateSectionCounts();
+      searchCount.textContent = q
+        ? `Showing ${visibleTools} match${visibleTools === 1 ? "" : "es"}`
+        : "Showing all items";
+    }
+
+    searchInput.addEventListener("input", filterTools);
+    resetBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      filterTools();
+      searchInput.focus();
+    });
+    filterTools();
+
+    // =========================
+    // COLLAPSIBLE SECTIONS
+    // =========================
+    document.querySelectorAll("[data-toggle]").forEach(header => {
+      header.addEventListener("click", () => {
+        const section = header.closest(".section");
+        section.classList.toggle("collapsed");
+      });
+    });
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      sections.forEach(s => s.classList.remove("collapsed"));
+    });
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      sections.forEach(s => s.classList.add("collapsed"));
+    });
+
+    // =========================
+    // COPY BUTTONS
+    // =========================
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch {
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta);
+        ta.select(); const ok = document.execCommand("copy");
+        document.body.removeChild(ta); return ok;
+      }
+    }
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const cmdEl = btn.closest(".cmd")?.querySelector("[data-cmd]");
+        const text = cmdEl ? cmdEl.textContent.trim() : "";
+        if (!text) return;
+
+        const ok = await copyText(text);
+        btn.classList.toggle("copied", ok);
+        btn.textContent = ok ? "Copied!" : "Copy failed";
+        setTimeout(() => { btn.classList.remove("copied"); btn.textContent = "Copy"; }, 1500);
+      });
+    });
+  </script>
+</body>
+</html>
